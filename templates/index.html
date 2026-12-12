@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Complaint Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Centered Gradient Header Banner -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-icon-circle" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+      <h1 class="hero-title">College Complaint Management System</h1>
+      <p class="hero-subtitle">Student &amp; Admin Dashboard with Live Status Tracking</p>
+
+      <div class="header-pills">
+        <a href="{{ url_for('student_dashboard') if session.get('role') == 'student' else url_for('student_login') }}" class="pill-btn active">
+          <span>&#127891;</span> Student Dashboard
+        </a>
+        <a href="{{ url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('admin_login') }}" class="pill-btn">
+          <span>&#128737;</span> Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <span>{% if category == 'success' %}&#10004;{% elif category == 'error' %}&#9888;{% else %}&#8505;{% endif %}</span>
+              <div>{{ message }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Welcome Card -->
+    <section class="card welcome-card">
+      <div>
+        <span class="welcome-badge">Campus Infrastructure Portal</span>
+        <h2 class="welcome-title">Report &amp; Track Campus Maintenance Effortlessly</h2>
+        <p class="welcome-text">
+          Submit infrastructure issues with photographic evidence (automatically resized and standardized using OpenCV),
+          track live repair statuses by Ticket ID, and manage maintenance deadlines with overdue alerts.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="{{ url_for('student_dashboard') if session.get('role') == 'student' else url_for('student_login') }}" class="btn-teal">
+            Student Login &amp; Submit Complaint
+          </a>
+          <a href="{{ url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('admin_login') }}" class="btn-outline">
+            Admin Portal Login
+          </a>
+        </div>
+      </div>
+      <div class="welcome-illustration">
+        <img src="{{ url_for('static', filename='images/students_welcome.svg') }}" alt="Campus Students Illustration">
+      </div>
+    </section>
+
+    <!-- Portal Guide Card -->
+    <section class="card">
+      <h2 class="card-title">How It Works</h2>
+      <p class="card-subtitle">Separate, role-protected portals powered by one shared SQLite database.</p>
+      <div class="stats-grid" style="margin-bottom: 0;">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Step 1 &bull; Students</div>
+            <div style="font-weight: 700; margin-top: 0.3rem;">Sign in with Name &amp; Email</div>
+            <p class="form-hint" style="margin-top: 0.25rem;">Submit complaints with photos &amp; track your tickets live.</p>
+          </div>
+          <div class="stat-icon icon-total">&#127891;</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Step 2 &bull; OpenCV</div>
+            <div style="font-weight: 700; margin-top: 0.3rem;">Image Preprocessing</div>
+            <p class="form-hint" style="margin-top: 0.25rem;">Photos are resized &amp; converted to grayscale for archiving.</p>
+          </div>
+          <div class="stat-icon icon-progress">&#128247;</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Step 3 &bull; Admin</div>
+            <div style="font-weight: 700; margin-top: 0.3rem;">Assign, Deadline &amp; Resolve</div>
+            <p class="form-hint" style="margin-top: 0.25rem;">Monitor overdue alerts in IST &amp; update work order status.</p>
+          </div>
+          <div class="stat-icon icon-resolved">&#9989;</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    College Complaint Management System &bull; Powered by Flask, OpenCV &amp; SQLite
+  </footer>
+</body>
+</html>

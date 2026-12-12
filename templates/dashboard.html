@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | College Complaint Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <!-- Centered Gradient Header Banner -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-icon-circle" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+      <h1 class="hero-title">College Complaint Management System</h1>
+      <p class="hero-subtitle">Student &amp; Admin Dashboard with Live Status Tracking</p>
+
+      <div class="header-pills">
+        <a href="{{ url_for('index') }}" class="pill-btn">
+          <span>&#127968;</span> Home
+        </a>
+        <a href="{{ url_for('admin_dashboard') }}" class="pill-btn active">
+          <span>&#128737;</span> Admin Dashboard
+        </a>
+
+        <!-- Notification Bell -->
+        <div class="notification-wrapper" id="notificationWrapper">
+          <button type="button" class="bell-btn {% if unread_count > 0 %}has-unread{% endif %}" id="bellBtn"
+            aria-label="Notifications" title="Overdue Maintenance Alerts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="bell-badge {% if unread_count == 0 %}is-zero{% endif %}" id="bellBadge">{{ unread_count
+              }}</span>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <div class="notification-dropdown" id="notificationDropdown">
+            <div class="notif-header">
+              <div>
+                <div class="notif-title">Overdue Alerts</div>
+                <div class="notif-subtitle">{{ unread_count }} unread &bull; Asia/Kolkata</div>
+              </div>
+              <div style="display: flex; gap: 0.35rem;">
+                <form action="{{ url_for('trigger_reminder_check') }}" method="POST" style="margin:0;">
+                  <button type="submit" class="btn-mini btn-mini-blue">Check Now</button>
+                </form>
+                {% if unread_count > 0 %}
+                <form action="{{ url_for('mark_all_notifications_read') }}" method="POST" style="margin:0;">
+                  <button type="submit" class="btn-mini btn-mini-teal">Mark All Read</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="notif-list">
+              {% if notifications|length > 0 %}
+              {% for n in notifications %}
+              <div class="notif-item {% if n['is_read'] == 0 %}unread{% else %}read{% endif %}">
+                <div
+                  style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;">
+                  <strong>Ticket #{{ n['complaint_id'] }} &bull; {{ n['asset_type'] }}</strong>
+                  <span class="badge
+                        {% if n['current_status'] == 'Submitted' %}badge-submitted
+                        {% elif n['current_status'] == 'Assigned' %}badge-assigned
+                        {% elif n['current_status'] == 'In Progress' %}badge-in-progress
+                        {% elif n['current_status'] == 'Resolved' %}badge-resolved
+                        {% endif %}" style="font-size: 0.65rem; padding: 0.15rem 0.45rem;">
+                    {{ n['current_status'] }}
+                  </span>
+                </div>
+                <div><strong>Location:</strong> {{ n['location'] }}</div>
+                <div><strong>Deadline:</strong> <span class="text-danger">{{ n['deadline']|format_deadline }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.45rem;">
+                  <span class="text-muted" style="font-size: 0.72rem;">{{ n['created_at'] }}</span>
+                  {% if n['is_read'] == 0 %}
+                  <form action="{{ url_for('mark_notification_read', notification_id=n['id']) }}" method="POST"
+                    style="margin:0;">
+                    <button type="submit" class="btn-mini btn-mini-teal">Mark as Read</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted" style="font-size: 0.72rem;">Read</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+              {% else %}
+              <div style="padding: 1.5rem; text-align: center; color: var(--text-light); font-size: 0.84rem;">
+                No overdue notifications recorded yet.
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <a href="{{ url_for('admin_logout') }}" class="pill-btn pill-btn-logout">
+          <span>&#128682;</span> Logout ({{ admin_user }})
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Sidebar Layout -->
+  <div class="admin-shell">
+
+    <!-- Left Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar">AD</div>
+        <div>
+          <div style="font-weight: 800; font-size: 0.95rem;">{{ admin_user }}</div>
+          <div style="font-size: 0.76rem; color: var(--text-light);">Maintenance Administrator</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin Views">
+        <a href="{{ url_for('admin_dashboard', view='all') }}"
+          class="sidebar-link {% if view_filter == 'all' and status_filter == 'All' %}active{% endif %}">
+          <span>All Complaints</span>
+          <span class="sidebar-count">{{ metrics.total }}</span>
+        </a>
+        <a href="{{ url_for('admin_dashboard', view='pending') }}"
+          class="sidebar-link {% if view_filter == 'pending' %}active{% endif %}">
+          <span>Pending</span>
+          <span class="sidebar-count">{{ metrics.pending }}</span>
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='In Progress') }}"
+          class="sidebar-link {% if status_filter == 'In Progress' %}active{% endif %}">
+          <span>In Progress</span>
+          <span class="sidebar-count">{{ metrics.in_progress }}</span>
+        </a>
+        <a href="{{ url_for('admin_dashboard', view='overdue') }}"
+          class="sidebar-link {% if view_filter == 'overdue' %}active-overdue{% endif %}">
+          <span>Overdue Alerts</span>
+          <span class="sidebar-count">{{ metrics.overdue }}</span>
+        </a>
+        <a href="{{ url_for('admin_dashboard', view='resolved') }}"
+          class="sidebar-link {% if view_filter == 'resolved' %}active{% endif %}">
+          <span>Resolved</span>
+          <span class="sidebar-count">{{ metrics.resolved }}</span>
+        </a>
+        <a href="#notification-history" class="sidebar-link">
+          <span>Notifications</span>
+          <span class="sidebar-count">{{ unread_count }} unread</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-meta-box">
+        <div><strong>IST Clock:</strong><br>{{ now_ist_display }}</div>
+        <div style="margin-top: 0.45rem;"><strong>Scheduler:</strong> Every 1 min</div>
+        <div style="margin-top: 0.2rem;"><strong>Last Check:</strong><br><span id="lastCheckText">{{ last_check_time
+            }}</span></div>
+        <form action="{{ url_for('trigger_reminder_check') }}" method="POST" style="margin-top: 0.65rem;">
+          <button type="submit" class="btn-mini btn-mini-blue" style="width: 100%; padding: 0.45rem;">Run Overdue Check
+            Now</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <main class="admin-main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">
+          <span>{% if category == 'success' %}&#10004;{% elif category == 'error' %}&#9888;{% else %}&#8505;{% endif
+            %}</span>
+          <div>{{ message }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <!-- 5 Stat Cards: Total, Pending, In Progress, Resolved, Overdue -->
+      <section class="stats-grid">
+        <a href="{{ url_for('admin_dashboard', view='all') }}" class="stat-card">
+          <div>
+            <div class="stat-label">Total</div>
+            <div class="stat-value">{{ metrics.total }}</div>
+          </div>
+          <div class="stat-icon icon-total">&#128196;</div>
+        </a>
+
+        <a href="{{ url_for('admin_dashboard', view='pending') }}" class="stat-card">
+          <div>
+            <div class="stat-label">Pending</div>
+            <div class="stat-value">{{ metrics.pending }}</div>
+          </div>
+          <div class="stat-icon icon-pending">&#9203;</div>
+        </a>
+
+        <a href="{{ url_for('admin_dashboard', status='In Progress') }}" class="stat-card">
+          <div>
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value">{{ metrics.in_progress }}</div>
+          </div>
+          <div class="stat-icon icon-progress">&#128295;</div>
+        </a>
+
+        <a href="{{ url_for('admin_dashboard', view='resolved') }}" class="stat-card">
+          <div>
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value">{{ metrics.resolved }}</div>
+          </div>
+          <div class="stat-icon icon-resolved">&#9989;</div>
+        </a>
+
+        <a href="{{ url_for('admin_dashboard', view='overdue') }}" class="stat-card"
+          style="{% if metrics.overdue > 0 %}border-color: #FCA5A5; background: #FEF2F2;{% endif %}">
+          <div>
+            <div class="stat-label">Overdue</div>
+            <div class="stat-value {% if metrics.overdue > 0 %}text-danger{% endif %}">{{ metrics.overdue }}</div>
+          </div>
+          <div class="stat-icon icon-overdue">&#9888;</div>
+        </a>
+      </section>
+
+      <!-- Overdue Complaints Section (Red Highlight) -->
+      {% if overdue_complaints|length > 0 %}
+      <section class="overdue-section" id="overdue-section">
+        <div class="overdue-section-header">
+          <h2 class="overdue-section-title">
+            &#9888; Overdue Complaints ({{ overdue_complaints|length }})
+          </h2>
+          <a href="{{ url_for('admin_dashboard', view='overdue') }}" class="btn-mini btn-mini-red"
+            style="text-decoration: none;">
+            Filter Overdue Only
+          </a>
+        </div>
+        <div class="overdue-mini-list">
+          {% for oc in overdue_complaints %}
+          <div class="overdue-mini-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <strong>Ticket #{{ oc['id'] }} &bull; {{ oc['asset_type'] }}</strong>
+              <span class="badge badge-overdue">Overdue</span>
+            </div>
+            <div><strong>Location:</strong> {{ oc['building'] }}, {{ oc['floor'] }}, Room {{ oc['room_number'] }}</div>
+            <div><strong>Student:</strong> {{ oc['student_name'] or 'Legacy Record' }} ({{ oc['student_email'] or 'N/A'
+              }})</div>
+            <div><strong>Deadline:</strong> <span class="text-danger font-bold">{{ oc['deadline']|format_deadline
+                }}</span></div>
+            <div><strong>Status:</strong> {{ oc['status'] }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Filter Card: Status, Category, Severity -->
+      <section class="card" style="padding: 1.15rem 1.35rem;">
+        <form method="GET" action="{{ url_for('admin_dashboard') }}" class="filters-bar" id="filterForm">
+          <input type="hidden" name="view" value="{{ view_filter }}">
+          <div class="filter-controls">
+            <strong style="font-size: 0.85rem;">Filters:</strong>
+
+            <select name="status" class="filter-select" onchange="document.getElementById('filterForm').submit()">
+              <option value="All" {% if status_filter=='All' %}selected{% endif %}>Status: All</option>
+              {% for s in valid_statuses %}
+              <option value="{{ s }}" {% if status_filter==s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+
+            <select name="category" class="filter-select" onchange="document.getElementById('filterForm').submit()">
+              <option value="All" {% if category_filter=='All' %}selected{% endif %}>Category: All</option>
+              {% for asset in valid_assets %}
+              <option value="{{ asset }}" {% if category_filter==asset %}selected{% endif %}>{{ asset }}</option>
+              {% endfor %}
+            </select>
+
+            <select name="severity" class="filter-select" onchange="document.getElementById('filterForm').submit()">
+              <option value="All" {% if severity_filter=='All' %}selected{% endif %}>Severity: All</option>
+              {% for sev in valid_severities %}
+              <option value="{{ sev }}" {% if severity_filter==sev %}selected{% endif %}>{{ sev }}</option>
+              {% endfor %}
+            </select>
+
+            {% if view_filter != 'all' or status_filter != 'All' or category_filter != 'All' or severity_filter != 'All'
+            %}
+            <a href="{{ url_for('admin_dashboard') }}"
+              style="font-size: 0.84rem; font-weight: 700; color: var(--primary-dark); text-decoration: none;">
+              &times; Clear Filters
+            </a>
+            {% endif %}
+          </div>
+
+          <div style="font-size: 0.84rem; color: var(--text-muted);">
+            Showing <strong>{{ complaints|length }}</strong> of {{ metrics.total }} complaint(s)
+          </div>
+        </form>
+      </section>
+
+      <!-- Complaints Table with Thumbnails, Full Details & Controls -->
+      <section class="card">
+        <h2 class="card-title">All Complaints</h2>
+        <p class="card-subtitle">Inspect uploaded photos, update statuses, set IST deadlines, or delete records.</p>
+
+        {% if complaints|length > 0 %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Photos</th>
+                <th>Student &amp; Location</th>
+                <th>Issue Details</th>
+                <th>Status &amp; Deadline</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in complaints %}
+              {% set overdue_active = (c['is_overdue'] == 1 and c['status'] != 'Resolved') %}
+              <tr class="{% if overdue_active %}row-overdue{% endif %}" id="ticket-{{ c['id'] }}">
+                <td>
+                  <span class="ticket-chip">#{{ c['id'] }}</span>
+                  <div class="form-hint" style="margin-top: 0.35rem;">{{ c['created_at'] }}</div>
+                  {% if c['updated_at'] %}
+                  <div class="form-hint">Upd: {{ c['updated_at'] }}</div>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <div class="thumb-pair">
+                    <div class="thumb-box"
+                      onclick="openModal('{{ url_for('static', filename='uploads/' + c['original_image']) }}', 'Original Photo - Ticket #{{ c['id'] }}')"
+                      title="View original photo">
+                      <img src="{{ url_for('static', filename='uploads/' + c['original_image']) }}" alt="Original"
+                        loading="lazy">
+                      <span class="thumb-tag">Orig</span>
+                    </div>
+                    <div class="thumb-box"
+                      onclick="openModal('{{ url_for('static', filename='processed/' + c['processed_image']) }}', 'OpenCV Grayscale - Ticket #{{ c['id'] }}')"
+                      title="View OpenCV grayscale photo">
+                      <img src="{{ url_for('static', filename='processed/' + c['processed_image']) }}" alt="OpenCV"
+                        loading="lazy">
+                      <span class="thumb-tag">CV</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div><strong>{{ c['student_name'] or 'Legacy Student' }}</strong></div>
+                  <div class="form-hint">{{ c['student_email'] or 'No email recorded' }}</div>
+                  <div style="margin-top: 0.35rem; font-size: 0.82rem;">
+                    <strong>{{ c['building'] }}</strong>, {{ c['floor'] }}, Room {{ c['room_number'] }}
+                  </div>
+                </td>
+
+                <td style="max-width: 260px;">
+                  <div
+                    style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.35rem;">
+                    <strong>{{ c['asset_type'] }}</strong>
+                    <span class="badge
+                          {% if c['severity'] == 'Minor' %}badge-minor
+                          {% elif c['severity'] == 'Moderate' %}badge-moderate
+                          {% elif c['severity'] == 'Severe' %}badge-severe
+                          {% endif %}" style="font-size: 0.66rem; padding: 0.15rem 0.45rem;">
+                      {{ c['severity'] }}
+                    </span>
+                  </div>
+                  <div class="form-hint" style="margin-bottom: 0.25rem;">{{ c['complaint_type'] or 'Infrastructure' }}
+                  </div>
+                  <div style="font-size: 0.82rem; color: var(--text-muted);">{{ c['description'] }}</div>
+                </td>
+
+                <td>
+                  <div style="display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start;">
+                    <span class="badge
+                          {% if c['status'] == 'Submitted' %}badge-submitted
+                          {% elif c['status'] == 'Assigned' %}badge-assigned
+                          {% elif c['status'] == 'In Progress' %}badge-in-progress
+                          {% elif c['status'] == 'Resolved' %}badge-resolved
+                          {% endif %}">
+                      {{ c['status'] }}
+                    </span>
+                    {% if overdue_active %}
+                    <span class="badge badge-overdue">&#9888; Overdue</span>
+                    {% endif %}
+                    <div style="font-size: 0.78rem;"
+                      class="{% if overdue_active %}text-danger font-bold{% else %}text-muted{% endif %}">
+                      <strong>Due:</strong> {{ c['deadline']|format_deadline }}
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="admin-cell-actions">
+                    <!-- Update Status -->
+                    <form action="{{ url_for('update_status', complaint_id=c['id']) }}" method="POST"
+                      class="inline-action-form">
+                      <select name="status" class="mini-select" aria-label="Status for Ticket {{ c['id'] }}">
+                        {% for s in valid_statuses %}
+                        <option value="{{ s }}" {% if c['status']==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn-mini btn-mini-teal">Update</button>
+                    </form>
+
+                    <!-- Assign / Update Deadline -->
+                    <form action="{{ url_for('set_deadline', complaint_id=c['id']) }}" method="POST"
+                      class="inline-action-form">
+                      <input type="datetime-local" name="deadline" id="deadline_{{ c['id'] }}" class="mini-input"
+                        value="{{ c['deadline'] or '' }}" aria-label="Deadline for Ticket {{ c['id'] }}">
+                      <button type="submit" class="btn-mini btn-mini-blue">Deadline</button>
+                      {% if c['status'] != 'Resolved' %}
+                      <button type="button" class="btn-mini btn-mini-amber"
+                        onclick="fillPastDeadline('deadline_{{ c['id'] }}')"
+                        title="Fill 2 mins ago (IST) for quick test">-2m</button>
+                      {% endif %}
+                    </form>
+
+                    <!-- Delete with Confirmation -->
+                    <form action="{{ url_for('delete_complaint', complaint_id=c['id']) }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this complaint?');">
+                      <button type="submit" class="btn-mini btn-mini-red">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No complaints match your current filter selection.</p>
+        {% endif %}
+      </section>
+
+      <!-- Notification History Section -->
+      <section class="card" id="notification-history">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 0.15rem;">Notification History</h2>
+            <p class="card-subtitle" style="margin-bottom: 0;">Overdue alerts generated by the scheduler and dashboard
+              check (preserved even after resolution).</p>
+          </div>
+          {% if unread_count > 0 %}
+          <form action="{{ url_for('mark_all_notifications_read') }}" method="POST" style="margin:0;">
+            <button type="submit" class="btn-mini btn-mini-teal" style="padding: 0.5rem 1rem;">Mark All Read ({{
+              unread_count }})</button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% if notifications|length > 0 %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Asset &amp; Location</th>
+                <th>Deadline (IST)</th>
+                <th>Current Status</th>
+                <th>Alerted At</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for n in notifications %}
+              <tr class="{% if n['is_read'] == 0 %}row-overdue{% endif %}">
+                <td><span class="ticket-chip">#{{ n['complaint_id'] }}</span></td>
+                <td>
+                  <strong>{{ n['asset_type'] }}</strong>
+                  <div class="form-hint">{{ n['location'] }}</div>
+                </td>
+                <td class="text-danger font-bold">{{ n['deadline']|format_deadline }}</td>
+                <td>
+                  <span class="badge
+                        {% if n['current_status'] == 'Submitted' %}badge-submitted
+                        {% elif n['current_status'] == 'Assigned' %}badge-assigned
+                        {% elif n['current_status'] == 'In Progress' %}badge-in-progress
+                        {% elif n['current_status'] == 'Resolved' %}badge-resolved
+                        {% endif %}">
+                    {{ n['current_status'] }}
+                  </span>
+                </td>
+                <td>{{ n['created_at'] }}</td>
+                <td>
+                  {% if n['is_read'] == 0 %}
+                  <form action="{{ url_for('mark_notification_read', notification_id=n['id']) }}" method="POST"
+                    style="margin:0;">
+                    <button type="submit" class="btn-mini btn-mini-teal">Mark as Read</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">Read</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted" style="font-size: 0.9rem;">No overdue notifications have been logged yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  <!-- Image Modal Dialog -->
+  <div id="imageModal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span style="font-weight: 800;" id="modalTitle">Image Viewer</span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImg" class="modal-img" src="" alt="Full view">
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    College Complaint Management System &bull; Admin Portal &bull; Powered by Flask, OpenCV &amp; SQLite
+  </footer>
+
+  <script>
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('imageModal').style.display = 'none';
+      document.getElementById('modalImg').src = '';
+    }
+
+    const bellBtn = document.getElementById('bellBtn');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationWrapper = document.getElementById('notificationWrapper');
+
+    if (bellBtn && notificationDropdown) {
+      bellBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        notificationDropdown.classList.toggle('open'); 
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!notificationWrapper.contains(e.target)) {
+          notificationDropdown.classList.remove('open');
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        if (notificationDropdown) {
+          notificationDropdown.classList.remove('open');
+        }
+      }
+    });
+
+    function fillPastDeadline(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+
+      const pastDate = new Date(Date.now() - 2 * 60 * 1000);
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(pastDate);
+
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      const hour = map.hour === '24' ? '00' : map.hour;
+      input.value = `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}`;
+    }
+
+    let currentUnread = {{ unread_count }};
+    setInterval(async function() {
+      try {
+        const resp = await fetch("{{ url_for('api_notifications') }}");
+        if (!resp.ok) return;
+        const data = await resp.json();
+         const badge = document.getElementById('bellBadge');
+        const lastCheckEl = document.getElementById('lastCheckText');
+        if (lastCheckEl && data.last_check_time) {
+          lastCheckEl.innerText = data.last_check_time;
+        }
+        if (badge) {
+          badge.innerText = data.unread_count;
+          badge.classList.toggle('is-zero', data.unread_count === 0);
+          bellBtn.classList.toggle('has-unread', data.unread_count > 0);
+        }
+        if (data.unread_count > currentUnread) {
+          window.location.reload();
+        }
+        currentUnread = data.unread_count;
+      } catch (err) {
+        // Ignore transient network errors
+      }
+    }, 30000);
+  </script>
+</body>
+
+</html>

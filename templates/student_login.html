@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login | College Complaint Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Centered Gradient Header Banner -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-icon-circle" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+      <h1 class="hero-title">College Complaint Management System</h1>
+      <p class="hero-subtitle">Student &amp; Admin Dashboard with Live Status Tracking</p>
+
+      <div class="header-pills">
+        <a href="{{ url_for('student_login') }}" class="pill-btn active">
+          <span>&#127891;</span> Student Dashboard
+        </a>
+        <a href="{{ url_for('admin_login') }}" class="pill-btn">
+          <span>&#128737;</span> Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="login-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ category }}">
+                <span>{% if category == 'success' %}&#10004;{% elif category == 'error' %}&#9888;{% else %}&#8505;{% endif %}</span>
+                <div>{{ message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="login-card-student">
+        <span class="welcome-badge">Student Portal Access</span>
+        <h2 class="card-title">Student Sign In</h2>
+        <p class="card-subtitle">
+          Enter your name and college email to submit infrastructure complaints and track their live status.
+        </p>
+
+        <form action="{{ url_for('student_login') }}" method="POST">
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label for="student_name" class="form-label">
+              Full Name <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="student_name"
+              name="student_name"
+              class="form-control"
+              placeholder="e.g. Ananya Sharma"
+              required
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 1.35rem;">
+            <label for="student_email" class="form-label">
+              College Email <span class="required">*</span>
+            </label>
+            <input
+              type="email"
+              id="student_email"
+              name="student_email"
+              class="form-control"
+              placeholder="e.g. ananya@college.edu"
+              required
+            >
+            <span class="form-hint">Your complaints will be linked to this email address.</span>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            Enter Student Dashboard
+          </button>
+        </form>
+
+        <div style="margin-top: 1.25rem; text-align: center;">
+          <a href="{{ url_for('index') }}" class="form-hint" style="text-decoration: none; font-weight: 600;">
+            &larr; Back to Portal Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    College Complaint Management System &bull; Student Portal
+  </footer>
+</body>
+</html>

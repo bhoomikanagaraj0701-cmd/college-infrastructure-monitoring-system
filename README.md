@@ -1,15 +1,14 @@
-College Infrastructure Monitoring System – CampusFix
+# College Infrastructure Monitoring System – CampusFix
 
-1. Project Overview
+## Project Overview
 
 CampusFix is a web-based College Infrastructure Monitoring System designed to help students report damaged campus facilities and help administrators manage maintenance complaints.
 
 Students can submit complaints with photographs and location details. Administrators can review complaints, update repair status, assign deadlines and monitor overdue maintenance work.
 
-2. Features
+## Features
 
-2.1 Student Dashboard
-
+### Student Dashboard
 - Student login
 - Submit infrastructure complaints
 - Upload photographs
@@ -18,8 +17,7 @@ Students can submit complaints with photographs and location details. Administra
 - View submitted complaints
 - Track complaint status using Ticket ID
 
-2.2 Admin Dashboard
-
+### Admin Dashboard
 - Admin login
 - View all complaints
 - View uploaded photographs
@@ -29,16 +27,14 @@ Students can submit complaints with photographs and location details. Administra
 - View overdue complaints
 - Receive in-app overdue notifications
 
-2.3 Computer Vision
-
+### Computer Vision
 - OpenCV image preprocessing
 - Image resizing
 - Grayscale conversion
 
 Note: The current version performs image preprocessing. Trained AI-based damage detection is a future enhancement.
 
-3. Technologies Used
-
+## Technologies Used
 - Python
 - Flask
 - HTML
@@ -47,8 +43,7 @@ Note: The current version performs image preprocessing. Trained AI-based damage 
 - NumPy
 - SQLite
 
-4. Project Workflow
-
+## Project Workflow
 1. Student logs in.
 2. Student submits an infrastructure complaint.
 3. Student uploads a photograph.
@@ -60,38 +55,38 @@ Note: The current version performs image preprocessing. Trained AI-based damage 
 9. Admin receives overdue alerts.
 10. Student tracks the complaint.
 
-5. Future Enhancements
-
+## Future Enhancements
 - YOLO-based asset detection
 - AI-based damage classification
 - Campus map integration
 - GPS location support
 - Email and SMS notifications
 
-6. Project Status
-
+## Project Status
 Academic Mini Project – Prototype
 
-7. Installation and Execution
+## Installation
 
-Step 1: Create a Virtual Environment
-
+```bash
 python -m venv venv
+```
 
-Step 2: Activate the Virtual Environment (Windows)
+Windows activation:
 
+```powershell
 .\venv\Scripts\Activate.ps1
+```
 
-Step 3: Install Dependencies
+Install dependencies:
 
+```bash
 pip install -r requirements.txt
+```
 
-Step 4: Run the Application
+Run:
 
+```bash
 python app.py
+```
 
-Step 5: Open the Application
-
-Open the following URL in your browser:
-
-http://127.0.0.1:5000/
+Open http://127.0.0.1:5000/ in your browser.

@@ -1,0 +1,1232 @@
+/* ==========================================================================
+   College Complaint Management System — Shared Theme Stylesheet
+   ========================================================================== */
+
+:root {
+  /* Core Theme Palette */
+  --primary-dark: #1E3A8A;
+  --primary-sky: #0EA5E9;
+  --gradient-primary: linear-gradient(135deg, #1E3A8A 0%, #0EA5E9 100%);
+  --accent-teal: #0D9488;
+  --accent-teal-hover: #0F766E;
+  --accent-teal-light: #CCFBF1;
+  --bg-page: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --text-light: #64748B;
+  --border: #E2E8F0;
+  --border-focus: #0EA5E9;
+
+  /* Status Colors: Submitted=gray, Assigned=amber, In Progress=blue, Resolved=green, Overdue=red */
+  --status-submitted: #475569;
+  --status-submitted-bg: #E2E8F0;
+  --status-assigned: #B45309;
+  --status-assigned-bg: #FEF3C7;
+  --status-progress: #1D4ED8;
+  --status-progress-bg: #DBEAFE;
+  --status-resolved: #15803D;
+  --status-resolved-bg: #DCFCE7;
+  --status-overdue: #DC2626;
+  --status-overdue-bg: #FEE2E2;
+
+  /* Severity Colors */
+  --sev-minor: #0D9488;
+  --sev-minor-bg: #CCFBF1;
+  --sev-moderate: #D97706;
+  --sev-moderate-bg: #FEF3C7;
+  --sev-severe: #DC2626;
+  --sev-severe-bg: #FEE2E2;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-md: 0 6px 18px -4px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 14px 28px -6px rgb(15 23 42 / 0.14);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+  --transition: all 0.2s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Centered Gradient Header Banner & Pill Buttons
+   ========================================================================== */
+.hero-header {
+  background: var(--gradient-primary);
+  color: #FFFFFF;
+  padding: 2rem 1.5rem 1.85rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+.hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hero-icon-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+
+.hero-title {
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.hero-subtitle {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.header-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.pill-btn.active {
+  background: #FFFFFF;
+  color: var(--primary-dark);
+  border-color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.pill-btn-teal {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+  color: #FFFFFF;
+}
+
+.pill-btn-teal:hover {
+  background: var(--accent-teal-hover);
+  border-color: var(--accent-teal-hover);
+}
+
+.pill-btn-logout {
+  background: rgba(15, 23, 42, 0.25);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+}
+
+.pill-btn-logout:hover {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ==========================================================================
+   Main Container & Cards
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 1.5rem;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* Welcome Card */
+.welcome-card {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #E0F2FE;
+  color: var(--primary-dark);
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+
+.welcome-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.welcome-text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.15rem;
+}
+
+.welcome-illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.welcome-illustration img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* ==========================================================================
+   Flash Messages
+   ========================================================================== */
+.flash-container {
+  margin-bottom: 1.25rem;
+}
+
+.flash-message {
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 0.65rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.flash-success {
+  background: #DCFCE7;
+  border: 1px solid #86EFAC;
+  color: #14532D;
+}
+
+.flash-error {
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+}
+
+.flash-info {
+  background: #E0F2FE;
+  border: 1px solid #7DD3FC;
+  color: #075985;
+}
+
+/* ==========================================================================
+   Info Banner (OpenCV Disclosure)
+   ========================================================================== */
+.info-banner {
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  border-left: 4px solid var(--accent-teal);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+  color: #115E59;
+}
+
+/* ==========================================================================
+   Forms & Rounded Controls
+   ========================================================================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.1rem;
+}
+
+.col-12 { grid-column: span 12; }
+.col-6  { grid-column: span 6; }
+.col-4  { grid-column: span 4; }
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.required {
+  color: var(--status-overdue);
+}
+
+.form-control,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.68rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-family: inherit;
+  transition: var(--transition);
+  outline: none;
+}
+
+.form-control[readonly] {
+  background: #F8FAFC;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+.form-hint {
+  font-size: 0.76rem;
+  color: var(--text-light);
+}
+
+/* Severity Radio Pills */
+.severity-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.severity-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: #FFFFFF;
+}
+
+.severity-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+
+.severity-card.minor:has(input:checked) {
+  border-color: var(--sev-minor);
+  background: var(--sev-minor-bg);
+  color: var(--sev-minor);
+}
+
+.severity-card.moderate:has(input:checked) {
+  border-color: var(--sev-moderate);
+  background: var(--sev-moderate-bg);
+  color: var(--sev-moderate);
+}
+
+.severity-card.severe:has(input:checked) {
+  border-color: var(--sev-severe);
+  background: var(--sev-severe-bg);
+  color: var(--sev-severe);
+}
+
+/* Upload Dropzone */
+.upload-dropzone {
+  border: 2px dashed #CBD5E1;
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  text-align: center;
+  background: #F8FAFC;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.upload-dropzone:hover {
+  border-color: var(--accent-teal);
+  background: #F0FDFA;
+}
+
+.upload-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-icon {
+  font-size: 2rem;
+  margin-bottom: 0.3rem;
+}
+
+.upload-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.upload-subtext {
+  font-size: 0.76rem;
+  color: var(--text-light);
+}
+
+.preview-container {
+  display: none;
+  margin-top: 0.85rem;
+  text-align: center;
+}
+
+.preview-img {
+  max-width: 210px;
+  max-height: 150px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  object-fit: cover;
+}
+
+.file-info {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* Primary Teal Rounded Submit Button */
+.btn-submit,
+.btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.75rem;
+  background: var(--accent-teal);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.btn-submit {
+  width: 100%;
+}
+
+.btn-submit:hover,
+.btn-teal:hover {
+  background: var(--accent-teal-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.32);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary-sky);
+  color: var(--primary-dark);
+  background: #F0F9FF;
+}
+
+/* ==========================================================================
+   Stat Cards & Status Badges
+   ========================================================================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  color: inherit;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.15;
+  margin-top: 0.2rem;
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.icon-total    { background: #E0F2FE; color: var(--primary-dark); }
+.icon-pending  { background: var(--status-assigned-bg); color: var(--status-assigned); }
+.icon-progress { background: var(--status-progress-bg); color: var(--status-progress); }
+.icon-resolved { background: var(--status-resolved-bg); color: var(--status-resolved); }
+.icon-overdue  { background: var(--status-overdue-bg); color: var(--status-overdue); }
+
+/* Status Badges (Submitted=gray, Assigned=amber, In Progress=blue, Resolved=green, Overdue=red) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.badge-submitted   { background: var(--status-submitted-bg); color: var(--status-submitted); }
+.badge-assigned    { background: var(--status-assigned-bg); color: var(--status-assigned); }
+.badge-in-progress { background: var(--status-progress-bg); color: var(--status-progress); }
+.badge-resolved    { background: var(--status-resolved-bg); color: var(--status-resolved); }
+.badge-overdue     { background: var(--status-overdue-bg); color: var(--status-overdue); border: 1px solid #FCA5A5; }
+
+.badge-minor    { background: var(--sev-minor-bg); color: var(--sev-minor); }
+.badge-moderate { background: var(--sev-moderate-bg); color: var(--sev-moderate); }
+.badge-severe   { background: var(--sev-severe-bg); color: var(--sev-severe); }
+
+.text-danger { color: var(--status-overdue); }
+.text-muted  { color: var(--text-light); }
+.font-bold   { font-weight: 700; }
+
+/* ==========================================================================
+   Tables (Student My Complaints & Admin Complaints Table)
+   ========================================================================== */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 0.8rem 0.85rem;
+  background: #F8FAFC;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 0.9rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.data-table tr:hover td {
+  background: #F8FAFC;
+}
+
+.data-table tr.row-overdue td {
+  background: #FEF2F2;
+}
+
+.ticket-chip {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: #E0F2FE;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+}
+
+/* Ticket Tracking Box */
+.track-form {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.track-form .form-control {
+  flex: 1;
+  min-width: 210px;
+}
+
+.track-result {
+  margin-top: 1.15rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: #F8FAFC;
+  border: 1.5px solid var(--border);
+}
+
+.track-result.is-overdue {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+}
+
+/* ==========================================================================
+   Admin Sidebar Layout
+   ========================================================================== */
+.admin-shell {
+  flex: 1;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.admin-sidebar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 1.25rem;
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+  color: #FFFFFF;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.sidebar-link:hover {
+  background: #F1F5F9;
+  color: var(--primary-dark);
+}
+
+.sidebar-link.active {
+  background: var(--gradient-primary);
+  color: #FFFFFF;
+}
+
+.sidebar-link.active-overdue {
+  background: var(--status-overdue);
+  color: #FFFFFF;
+}
+
+.sidebar-count {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.sidebar-link.active .sidebar-count,
+.sidebar-link.active-overdue .sidebar-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}
+
+.sidebar-meta-box {
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.admin-main {
+  min-width: 0;
+}
+
+/* Filter Bar */
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.filter-select {
+  padding: 0.48rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+/* Overdue Section Alert Box */
+.overdue-section {
+  background: #FEF2F2;
+  border: 1.5px solid #FCA5A5;
+  border-left: 5px solid var(--status-overdue);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.overdue-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.overdue-section-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #991B1B;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.overdue-mini-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.75rem;
+}
+
+.overdue-mini-card {
+  background: #FFFFFF;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.84rem;
+}
+
+/* Thumbnails & Admin Action Controls */
+.thumb-pair {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.thumb-box {
+  width: 66px;
+  height: 54px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  background: #0F172A;
+  flex-shrink: 0;
+}
+
+.thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #FFFFFF;
+  font-size: 0.56rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.admin-cell-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 215px;
+}
+
+.inline-action-form {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.mini-select,
+.mini-input {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  background: #FFFFFF;
+  color: var(--text-main);
+}
+
+.btn-mini {
+  padding: 0.36rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  color: #FFFFFF;
+}
+
+.btn-mini-teal   { background: var(--accent-teal); }
+.btn-mini-teal:hover { background: var(--accent-teal-hover); }
+.btn-mini-blue   { background: var(--primary-dark); }
+.btn-mini-blue:hover { background: #1E40AF; }
+.btn-mini-red    { background: var(--status-overdue); }
+.btn-mini-red:hover { background: #B91C1C; }
+.btn-mini-amber  { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.btn-mini-amber:hover { background: #FDE68A; }
+
+/* ==========================================================================
+   Notification Bell & Dropdown + Notification History
+   ========================================================================== */
+.notification-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.bell-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.bell-btn.has-unread {
+  background: #FEF2F2;
+  color: var(--status-overdue);
+  border-color: #FECACA;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--status-overdue);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FFFFFF;
+}
+
+.bell-badge.is-zero {
+  background: #64748B;
+}
+
+.notification-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 390px;
+  max-width: calc(100vw - 2rem);
+  background: #FFFFFF;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 95;
+  overflow: hidden;
+  text-align: left;
+}
+
+.notification-dropdown.open {
+  display: block;
+}
+
+.notif-header {
+  padding: 0.85rem 1rem;
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notif-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.notif-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-light);
+}
+
+.notif-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.notif-item.unread {
+  background: #FEF2F2;
+  border-left: 3px solid var(--status-overdue);
+}
+
+.notif-item.read {
+  background: #FFFFFF;
+  opacity: 0.82;
+}
+
+/* ==========================================================================
+   Separate Login Pages (Student vs Admin)
+   ========================================================================== */
+.login-container {
+  max-width: 480px;
+  width: 100%;
+  margin: 1.5rem auto 2.5rem;
+}
+
+.login-card-student {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--accent-teal);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.login-card-admin {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.admin-login-banner {
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 1.5rem 2rem;
+  border-bottom: 3px solid var(--primary-sky);
+}
+
+.admin-login-body {
+  padding: 2rem;
+}
+
+.btn-admin-login {
+  width: 100%;
+  padding: 0.82rem 1.5rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--primary-dark);
+  color: #FFFFFF;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-admin-login:hover {
+  background: #172554;
+}
+
+/* ==========================================================================
+   Image Modal & Footer
+   ========================================================================== */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-content {
+  background: #FFFFFF;
+  border-radius: var(--radius-md);
+  max-width: 880px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  padding: 0.85rem 1.2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.modal-body {
+  padding: 1rem;
+  background: #0F172A;
+  display: flex;
+  justify-content: center;
+}
+
+.modal-img {
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.footer {
+  margin-top: auto;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border);
+  padding: 1.15rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 960px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 1.45rem;
+  }
+
+  .welcome-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .col-6, .col-4 {
+    grid-column: span 12;
+  }
+
+  .severity-options {
+    grid-template-columns: 1fr;
+  }
+
+  .notification-dropdown {
+    right: -40px;
+    width: 310px;
+  }
+}

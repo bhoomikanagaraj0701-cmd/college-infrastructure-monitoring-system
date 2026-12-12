@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" role="img" aria-label="Campus Students Illustration">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <linearGradient id="bldgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="320" height="220" rx="18" fill="url(#bgGrad)"/>
+  <!-- Campus Building Silhouette -->
+  <rect x="55" y="48" width="210" height="122" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="45,52 160,18 275,52" fill="url(#bldgGrad)"/>
+  <rect x="142" y="118" width="36" height="52" rx="4" fill="#0D9488"/>
+  <!-- Windows -->
+  <rect x="74" y="70" width="26" height="22" rx="4" fill="#BAE6FD"/>
+  <rect x="114" y="70" width="26" height="22" rx="4" fill="#BAE6FD"/>
+  <rect x="180" y="70" width="26" height="22" rx="4" fill="#BAE6FD"/>
+  <rect x="220" y="70" width="26" height="22" rx="4" fill="#BAE6FD"/>
+  <rect x="74" y="106" width="26" height="22" rx="4" fill="#E0F2FE"/>
+  <rect x="220" y="106" width="26" height="22" rx="4" fill="#E0F2FE"/>
+  <!-- Ground -->
+  <rect x="20" y="170" width="280" height="8" rx="4" fill="#94A3B8" opacity="0.35"/>
+  <!-- Student 1 -->
+  <circle cx="96" cy="140" r="13" fill="#1E3A8A"/>
+  <path d="M78,178 C78,158 114,158 114,178 Z" fill="#0EA5E9"/>
+  <circle cx="96" cy="138" r="7" fill="#FDE68A"/>
+  <!-- Student 2 -->
+  <circle cx="224" cy="140" r="13" fill="#0F172A"/>
+  <path d="M206,178 C206,158 242,158 242,178 Z" fill="#0D9488"/>
+  <circle cx="224" cy="138" r="7" fill="#FED7AA"/>
+  <!-- Checkmark Badge -->
+  <circle cx="256" cy="48" r="18" fill="#0D9488"/>
+  <path d="M248,48 L254,54 L265,42" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

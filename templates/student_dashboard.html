@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | College Complaint Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <!-- Centered Gradient Header Banner (NO admin links shown in Student Dashboard) -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-icon-circle" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+      <h1 class="hero-title">College Complaint Management System</h1>
+      <p class="hero-subtitle">Student &amp; Admin Dashboard with Live Status Tracking</p>
+
+      <div class="header-pills">
+        <a href="{{ url_for('student_dashboard') }}" class="pill-btn active">
+          <span>&#127891;</span> Student Dashboard
+        </a>
+        <a href="#submit-section" class="pill-btn">
+          <span>&#9998;</span> Submit Complaint
+        </a>
+        <a href="#my-complaints" class="pill-btn">
+          <span>&#128203;</span> My Complaints
+        </a>
+        <a href="#track-ticket" class="pill-btn">
+          <span>&#128269;</span> Track Ticket
+        </a>
+        <a href="{{ url_for('student_logout') }}" class="pill-btn pill-btn-logout">
+          <span>&#128682;</span> Logout
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+      <div class="flash-message flash-{{ category }}">
+        <span>{% if category == 'success' %}&#10004;{% elif category == 'error' %}&#9888;{% else %}&#8505;{% endif
+          %}</span>
+        <div>{{ message }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Welcome Card with Student Name & Working Local SVG -->
+    <section class="card welcome-card">
+      <div>
+        <span class="welcome-badge">Student Session Active</span>
+        <h2 class="welcome-title">Welcome, {{ student_name }}!</h2>
+        <p class="welcome-text">
+          Signed in as <strong>{{ student_email }}</strong>. Submit campus maintenance complaints below,
+          upload photographic evidence, and monitor repair progress in real time.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="#submit-section" class="btn-teal">Submit New Complaint</a>
+          <a href="#my-complaints" class="btn-outline">View My Complaints</a>
+        </div>
+      </div>
+      <div class="welcome-illustration">
+        <img src="{{ url_for('static', filename='images/students_welcome.svg') }}" alt="Campus Students">
+      </div>
+    </section>
+
+    <!-- Student Stat Cards: Total, Pending, In Progress, Resolved -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Complaints</div>
+          <div class="stat-value">{{ stats.total }}</div>
+        </div>
+        <div class="stat-icon icon-total">&#128196;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value">{{ stats.pending }}</div>
+        </div>
+        <div class="stat-icon icon-pending">&#9203;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value">{{ stats.in_progress }}</div>
+        </div>
+        <div class="stat-icon icon-progress">&#128295;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value">{{ stats.resolved }}</div>
+        </div>
+        <div class="stat-icon icon-resolved">&#9989;</div>
+      </div>
+    </section>
+
+    <!-- Submit Complaint Card -->
+    <section class="card" id="submit-section">
+      <h2 class="card-title">Submit a New Complaint</h2>
+      <p class="card-subtitle">All submitted issues appear immediately in the Maintenance Admin Dashboard.</p>
+
+      <div class="info-banner">
+        <span>&#9881;</span>
+        <div>
+          <strong>OpenCV Image Preprocessing Pipeline:</strong>
+          Uploaded photographs are resized (max 800px) and converted to grayscale using OpenCV &amp; NumPy for
+          standardized archiving.
+          <em>Note: Standard image preprocessing only, not AI damage detection.</em>
+        </div>
+      </div>
+
+      <form action="{{ url_for('student_dashboard') }}" method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+          <!-- Name & Email (Auto-filled) -->
+          <div class="col-6 form-group">
+            <label for="student_name" class="form-label">Student Name <span class="required">*</span></label>
+            <input type="text" id="student_name" name="student_name" class="form-control" value="{{ student_name }}"
+              required>
+          </div>
+
+          <div class="col-6 form-group">
+            <label for="student_email" class="form-label">Student Email <span class="required">*</span></label>
+            <input type="email" id="student_email" name="student_email" class="form-control" value="{{ student_email }}"
+              readonly required>
+          </div>
+
+          <!-- Complaint Type & Asset Category -->
+          <div class="col-6 form-group">
+            <label for="complaint_type" class="form-label">Complaint Type <span class="required">*</span></label>
+            <select id="complaint_type" name="complaint_type" class="form-select" required>
+              <option value="" disabled selected>-- Select Complaint Type --</option>
+              {% for ctype in complaint_types %}
+              <option value="{{ ctype }}">{{ ctype }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-6 form-group">
+            <label for="asset_type" class="form-label">Asset Category <span class="required">*</span></label>
+            <select id="asset_type" name="asset_type" class="form-select" required>
+              <option value="" disabled selected>-- Select Asset Category --</option>
+              {% for asset in assets %}
+              <option value="{{ asset }}">{{ asset }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Location: Building, Floor, Room -->
+          <div class="col-4 form-group">
+            <label for="building" class="form-label">Building <span class="required">*</span></label>
+            <input type="text" id="building" name="building" class="form-control" placeholder="e.g. Science Block"
+              required>
+          </div>
+
+          <div class="col-4 form-group">
+            <label for="floor" class="form-label">Floor <span class="required">*</span></label>
+            <input type="text" id="floor" name="floor" class="form-control" placeholder="e.g. 2nd Floor" required>
+          </div>
+
+          <div class="col-4 form-group">
+            <label for="room_number" class="form-label">Room <span class="required">*</span></label>
+            <input type="text" id="room_number" name="room_number" class="form-control" placeholder="e.g. Room 204"
+              required>
+          </div>
+
+
+          <!-- Description -->
+          <div class="col-12 form-group">
+            <label for="description" class="form-label">Problem Description <span class="required">*</span></label>
+            <textarea id="description" name="description" class="form-textarea"
+              placeholder="Describe the issue clearly..." required></textarea>
+          </div>
+
+          <!-- Photo Upload -->
+          <div class="col-12 form-group">
+            <label class="form-label">Photograph <span class="required">*</span></label>
+            <div class="upload-dropzone">
+              <input type="file" id="photograph" name="photograph" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
+              <div class="upload-icon">&#128247;</div>
+              <div class="upload-text" id="uploadText">Click or Drag &amp; Drop photo here</div>
+              <div class="upload-subtext">Supported: JPG, PNG, WEBP, BMP (Preprocessed with OpenCV)</div>
+            </div>
+            <div class="preview-container" id="previewContainer">
+              <img id="previewImage" class="preview-img" alt="Preview">
+              <div class="file-info" id="fileInfo"></div>
+            </div>
+          </div>
+
+          <div class="col-12" style="margin-top: 0.35rem;">
+            <button type="submit" class="btn-submit">Submit Complaint</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Track by Ticket ID Card -->
+    <section class="card" id="track-ticket">
+      <h2 class="card-title">Track by Ticket ID</h2>
+      <p class="card-subtitle">Enter any Ticket ID to check live maintenance status and deadline.</p>
+
+      <form action="{{ url_for('student_dashboard') }}#track-ticket" method="GET" class="track-form">
+        <input type="text" name="track_id" class="form-control" value="{{ track_id }}"
+          placeholder="Enter Ticket ID (e.g. 5 or #5)" required>
+        <button type="submit" class="btn-teal">Track Ticket</button>
+        {% if track_id %}
+        <a href="{{ url_for('student_dashboard') }}#track-ticket" class="btn-outline">Clear</a>
+        {% endif %}
+      </form>
+
+      {% if track_error %}
+      <div class="flash-message flash-error" style="margin-top: 1rem; margin-bottom: 0;">
+        <span>&#9888;</span>
+        <div>{{ track_error }}</div>
+      </div>
+      {% elif tracked_ticket %}
+      {% set ticket_overdue = (tracked_ticket['is_overdue'] == 1 and tracked_ticket['status'] != 'Resolved') %}
+      <div class="track-result {% if ticket_overdue %}is-overdue{% endif %}">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+          <div>
+            <span class="ticket-chip">Ticket #{{ tracked_ticket['id'] }}</span>
+            <strong style="margin-left: 0.5rem;">{{ tracked_ticket['asset_type'] }}</strong>
+            <span class="text-muted">({{ tracked_ticket['complaint_type'] or 'Infrastructure' }})</span>
+          </div>
+          <div style="display: flex; gap: 0.4rem; align-items: center;">
+            <span class="badge
+                {% if tracked_ticket['status'] == 'Submitted' %}badge-submitted
+                {% elif tracked_ticket['status'] == 'Assigned' %}badge-assigned
+                {% elif tracked_ticket['status'] == 'In Progress' %}badge-in-progress
+                {% elif tracked_ticket['status'] == 'Resolved' %}badge-resolved
+                {% endif %}">
+              {{ tracked_ticket['status'] }}
+            </span>
+            {% if ticket_overdue %}
+            <span class="badge badge-overdue">&#9888; Overdue</span>
+            {% endif %}
+          </div>
+        </div>
+        <div
+          style="font-size: 0.88rem; color: var(--text-muted); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem;">
+          <div><strong>Location:</strong> {{ tracked_ticket['building'] }}, {{ tracked_ticket['floor'] }}, Room {{
+            tracked_ticket['room_number'] }}</div>
+          <div><strong>Severity:</strong> {{ tracked_ticket['severity'] }}</div>
+          <div><strong>Deadline:</strong> {{ tracked_ticket['deadline']|format_deadline }}</div>
+          <div><strong>Reported:</strong> {{ tracked_ticket['created_at'] }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- My Complaints Table -->
+    <section class="card" id="my-complaints">
+      <h2 class="card-title">My Complaints</h2>
+      <p class="card-subtitle">Complaints submitted using <strong>{{ student_email }}</strong>.</p>
+
+      {% if complaints|length > 0 %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Deadline (IST)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in complaints %}
+            {% set c_overdue = (c['is_overdue'] == 1 and c['status'] != 'Resolved') %}
+            <tr class="{% if c_overdue %}row-overdue{% endif %}">
+              <td><span class="ticket-chip">#{{ c['id'] }}</span></td>
+              <td>{{ c['created_at'] }}</td>
+              <td>
+                <strong>{{ c['asset_type'] }}</strong>
+                <div class="form-hint">{{ c['complaint_type'] or 'Infrastructure' }}</div>
+              </td>
+              <td>{{ c['building'] }}, {{ c['floor'] }}, Room {{ c['room_number'] }}</td>
+              <td>
+                <span class="badge
+                      {% if c['status'] == 'Submitted' %}badge-submitted
+                      {% elif c['status'] == 'Assigned' %}badge-assigned
+                      {% elif c['status'] == 'In Progress' %}badge-in-progress
+                      {% elif c['status'] == 'Resolved' %}badge-resolved
+                      {% endif %}">
+                  {{ c['status'] }}
+                </span>
+                {% if c_overdue %}
+                <span class="badge badge-overdue" style="margin-left: 0.25rem;">Overdue</span>
+                {% endif %}
+              </td>
+              <td class="{% if c_overdue %}text-danger font-bold{% endif %}">
+                {{ c['deadline']|format_deadline }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted" style="font-size: 0.9rem;">
+        You have not submitted any complaints under <strong>{{ student_email }}</strong> yet. Use the form above to
+        submit one.
+      </p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="footer">
+    College Complaint Management System &bull; Student Portal &bull; Powered by Flask, OpenCV &amp; SQLite
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('photograph');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const fileInfo = document.getElementById('fileInfo');
+    const uploadText = document.getElementById('uploadText');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+          uploadText.innerText = 'Selected: ' + file.name;
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            previewImage.src = event.target.result;
+            fileInfo.innerText = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            previewContainer.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
+        } else {
+          previewContainer.style.display = 'none';
+          uploadText.innerText = 'Click or Drag & Drop photo here';
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>
